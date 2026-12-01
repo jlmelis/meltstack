@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, RotateCcw, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, RotateCcw, X } from 'lucide-react';
 import { MetalKey, SpotRates } from '../data/coins';
-import { METAL_META, SpotOverrides } from '../services/spotService';
+import { METAL_META, SPOT_CHART_LINKS, SpotOverrides } from '../services/spotService';
 
 interface SpotEditModalProps {
   isOpen: boolean;
@@ -79,20 +79,41 @@ export const SpotEditModal: React.FC<SpotEditModalProps> = ({
     const isModified =
       Number.isFinite(valNum) && Math.abs(valNum - baseRates[metal]) > 0.0001;
 
+    const chartLink = SPOT_CHART_LINKS[metal];
+
     return (
       <div key={metal} className="flex items-center justify-between gap-3">
-        <label htmlFor={`spot-input-${metal}`} className="flex flex-col min-w-0">
-          <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
+        <div className="flex flex-col min-w-0">
+          <label
+            htmlFor={`spot-input-${metal}`}
+            className="text-sm font-medium text-slate-900 dark:text-slate-100"
+          >
             {meta.label}{' '}
             <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
               ({meta.symbol})
             </span>
+          </label>
+          <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 flex-wrap">
+            <span>
+              Feed: ${baseRates[metal].toFixed(2)} {meta.unit}
+              {isModified && ' · Custom'}
+            </span>
+            {chartLink && (
+              <>
+                <span aria-hidden="true">·</span>
+                <a
+                  href={chartLink.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-400 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500 rounded"
+                >
+                  <span>{chartLink.label}</span>
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                </a>
+              </>
+            )}
           </span>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            Feed: ${baseRates[metal].toFixed(2)} {meta.unit}
-            {isModified && ' · Custom'}
-          </span>
-        </label>
+        </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
           {isModified && (

@@ -32,6 +32,12 @@ export const METAL_META: Record<
   zinc: { label: 'Zinc', symbol: 'Zn', unit: '/lb', step: '0.05' },
 };
 
+export const SPOT_CHART_LINKS: Partial<Record<MetalKey, { label: string; url: string }>> = {
+  gold: { label: 'XAUUSD', url: 'https://www.tradingview.com/symbols/XAUUSD/' },
+  silver: { label: 'XAGUSD', url: 'https://www.tradingview.com/symbols/XAGUSD/' },
+  copper: { label: 'HG1!', url: 'https://www.tradingview.com/symbols/COMEX-HG1!/' },
+};
+
 async function fetchWithTimeout(url: string, timeoutMs = 5000): Promise<Response> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
@@ -42,10 +48,16 @@ async function fetchWithTimeout(url: string, timeoutMs = 5000): Promise<Response
   }
 }
 
-async function fetchFromGoldApi(): Promise<{ gold: number; silver: number; provider: string }> {
-  const [xauRes, xagRes] = await Promise.all([
+async function fetchFromGoldApi(): Promise<{
+  gold: number;
+  silver: number;
+  copper?: number;
+  provider: string;
+}> {
+  const [xauRes, xagRes, hgResult] = await Promise.all([
     fetchWithTimeout('https://api.gold-api.com/price/XAU'),
     fetchWithTimeout('https://api.gold-api.com/price/XAG'),
+    fetchWithTimeout('https://api.gold-api.com/price/HG').catch(() => null),
   ]);
   if (!xauRes.ok || !xagRes.ok) {
     throw new Error('Gold-API returned non-OK status');
@@ -56,7 +68,21 @@ async function fetchFromGoldApi(): Promise<{ gold: number; silver: number; provi
   if (!Number.isFinite(gold) || !Number.isFinite(silver) || gold <= 0 || silver <= 0) {
     throw new Error('Invalid prices from Gold-API');
   }
-  return { gold, silver, provider: 'Gold-API' };
+
+  let copper: number | undefined;
+  if (hgResult && hgResult.ok) {
+    try {
+      const hgData = await hgResult.json();
+      const parsedCu = Number(hgData?.price);
+      if (Number.isFinite(parsedCu) && parsedCu > 0) {
+        copper = Math.round(parsedCu * 100) / 100;
+      }
+    } catch {
+      // Non-fatal: keep existing copper rate
+    }
+  }
+
+  return { gold, silver, copper, provider: 'Gold-API' };
 }
 
 async function fetchFromCurrencyFeed(
@@ -155,7 +181,9 @@ export function mergeEffectiveRates(baseRates: SpotRates, overrides: SpotOverrid
 }
 
 export async function fetchLiveSpotPrices(currentBaseRates: SpotRates): Promise<CachedSpotPayload> {
-  const providers = [
+  const providers: Array<
+    () => Promise<{ gold: number; silver: number; copper?: number; provider: string }>
+  > = [
     fetchFromGoldApi,
     () =>
       fetchFromCurrencyFeed(
@@ -178,6 +206,7 @@ export async function fetchLiveSpotPrices(currentBaseRates: SpotRates): Promise<
           ...currentBaseRates,
           gold: Math.round(result.gold * 100) / 100,
           silver: Math.round(result.silver * 100) / 100,
+          copper: result.copper ?? currentBaseRates.copper,
         },
         lastUpdated: new Date().toISOString(),
         provider: result.provider,

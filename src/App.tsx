@@ -277,6 +277,49 @@ export default function App() {
             onAddJunkLot={addJunkLot}
           />
         )}
+
+        <footer className="pt-2 pb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-slate-800/70">
+          <span>
+            Live spot via{' '}
+            <a
+              href="https://gold-api.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-slate-800 dark:hover:text-slate-200 underline decoration-dotted underline-offset-2"
+            >
+              Gold-API
+            </a>
+          </span>
+          <div className="flex items-center gap-2">
+            <span>Charts:</span>
+            <a
+              href="https://www.tradingview.com/symbols/XAUUSD/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-700 dark:hover:text-amber-400 underline decoration-dotted underline-offset-2"
+            >
+              Gold (XAUUSD)
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://www.tradingview.com/symbols/XAGUSD/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-700 dark:hover:text-amber-400 underline decoration-dotted underline-offset-2"
+            >
+              Silver (XAGUSD)
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://www.tradingview.com/symbols/COMEX-HG1!/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-700 dark:hover:text-amber-400 underline decoration-dotted underline-offset-2"
+            >
+              Copper (HG)
+            </a>
+          </div>
+        </footer>
       </main>
 
       <StackDrawer
