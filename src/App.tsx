@@ -4,11 +4,13 @@ import { CategoryTabs } from './components/CategoryTabs';
 import { CoinCard } from './components/CoinCard';
 import { Header } from './components/Header';
 import { JunkSilverCalculator } from './components/JunkSilverCalculator';
+import { PWAUpdateBanner } from './components/PWAUpdateBanner';
 import { SpotEditModal } from './components/SpotEditModal';
 import { SpotTickerBar } from './components/SpotTickerBar';
 import { StackDrawer } from './components/StackDrawer';
 import { COINS, CategoryFilter, MetalKey, SpotRates } from './data/coins';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { usePWAUpdate } from './hooks/usePWAUpdate';
 import { useStack } from './hooks/useStack';
 import {
   DEFAULT_SPOT_RATES,
@@ -37,6 +39,7 @@ function getInitialTheme(): 'light' | 'dark' {
 
 export default function App() {
   const isOnline = useOnlineStatus();
+  const { needRefresh, isUpdating, applyUpdate, dismissUpdate } = usePWAUpdate();
 
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
 
@@ -177,6 +180,13 @@ export default function App() {
       />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-3.5 pb-24 space-y-4">
+        <PWAUpdateBanner
+          visible={needRefresh}
+          isUpdating={isUpdating}
+          onReload={applyUpdate}
+          onDismiss={dismissUpdate}
+        />
+
         {!isOnline && (
           <div
             role="status"

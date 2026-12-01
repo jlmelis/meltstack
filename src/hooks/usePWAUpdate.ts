@@ -3,61 +3,59 @@ import { registerSW } from 'virtual:pwa-register';
 
 export function usePWAUpdate() {
   const [needRefresh, setNeedRefresh] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   const updateSWRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
+  const registrationRef = useRef<ServiceWorkerRegistration | undefined>(undefined);
 
   useEffect(() => {
-    let intervalId: number | undefined;
-    let initialTimer: number | undefined;
-    let visibilityHandler: (() => void) | undefined;
-
     const updateSW = registerSW({
       immediate: true,
       onNeedRefresh() {
         setNeedRefresh(true);
       },
       onRegisteredSW(_swUrl, registration) {
-        if (!registration) return;
-
-        const checkUpdate = () => {
-          if (navigator.onLine) {
-            registration.update().catch(() => {
-              // Ignore transient offline update check failures
-            });
-          }
-        };
-
-        // Check shortly after standalone launch
-        initialTimer = window.setTimeout(checkUpdate, 3000);
-
-        // Check whenever the installed PWA returns to the foreground
-        visibilityHandler = () => {
-          if (document.visibilityState === 'visible') {
-            checkUpdate();
-          }
-        };
-        document.addEventListener('visibilitychange', visibilityHandler);
-
-        // Periodic background check every 30 minutes
-        intervalId = window.setInterval(checkUpdate, 30 * 60 * 1000);
+        registrationRef.current = registration;
       },
     });
 
     updateSWRef.current = updateSW;
 
-    return () => {
-      if (initialTimer) window.clearTimeout(initialTimer);
-      if (intervalId) window.clearInterval(intervalId);
-      if (visibilityHandler) {
-        document.removeEventListener('visibilitychange', visibilityHandler);
+    const checkForUpdates = () => {
+      if (navigator.onLine && registrationRef.current) {
+        registrationRef.current.update().catch(() => {
+          // Ignore transient network errors when checking for SW updates
+        });
       }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        checkForUpdates();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', checkForUpdates);
+    const intervalId = window.setInterval(checkForUpdates, 30 * 60 * 1000);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', checkForUpdates);
+      window.clearInterval(intervalId);
     };
   }, []);
 
   const applyUpdate = useCallback(async () => {
-    if (updateSWRef.current) {
-      await updateSWRef.current(true);
-    } else {
-      window.location.reload();
+    setIsUpdating(true);
+    try {
+      if (updateSWRef.current) {
+        await updateSWRef.current(true);
+      }
+    } finally {
+      // Fallback reload if controllerchange does not fire immediately
+      window.setTimeout(() => {
+        window.location.reload();
+      }, 400);
     }
   }, []);
 
@@ -67,6 +65,7 @@ export function usePWAUpdate() {
 
   return {
     needRefresh,
+    isUpdating,
     applyUpdate,
     dismissUpdate,
   };
