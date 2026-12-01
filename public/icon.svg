@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#0B0F14"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" stroke="#242C37" stroke-width="4"/>
+  <!-- Outer silver coin ring -->
+  <circle cx="256" cy="256" r="168" stroke="#94A3B8" stroke-width="14"/>
+  <circle cx="256" cy="256" r="144" stroke="#334155" stroke-width="3" stroke-dasharray="10 10"/>
+  <!-- Inner gold bullion circle -->
+  <circle cx="256" cy="256" r="118" fill="url(#goldGrad)" stroke="#FDE68A" stroke-width="4"/>
+  <!-- Stylized M ingot mark -->
+  <path d="M188 312V200H216L256 262L296 200H324V312H296V245L264 294H248L216 245V312H188Z" fill="#0B0F14"/>
+  <defs>
+    <linearGradient id="goldGrad" x1="150" y1="150" x2="362" y2="362" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="55%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+</svg>

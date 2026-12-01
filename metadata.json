@@ -1,0 +1,6 @@
+{
+  "name": "MeltStack",
+  "description": "Offline-capable Progressive Web App for calculating precious and base metal melt values of U.S. coins and bullion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,308 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Calculator, Coins } from 'lucide-react';
+import { CategoryTabs } from './components/CategoryTabs';
+import { CoinCard } from './components/CoinCard';
+import { Header } from './components/Header';
+import { JunkSilverCalculator } from './components/JunkSilverCalculator';
+import { SpotEditModal } from './components/SpotEditModal';
+import { SpotTickerBar } from './components/SpotTickerBar';
+import { StackDrawer } from './components/StackDrawer';
+import { COINS, CategoryFilter, MetalKey, SpotRates } from './data/coins';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { useStack } from './hooks/useStack';
+import {
+  DEFAULT_SPOT_RATES,
+  SpotOverrides,
+  SpotSource,
+  fetchLiveSpotPrices,
+  loadCachedSpot,
+  loadSpotOverrides,
+  mergeEffectiveRates,
+  saveSpotOverrides,
+} from './services/spotService';
+
+const THEME_STORAGE_KEY = 'meltstack_theme';
+type WorkspaceView = 'coins' | 'junk-calc';
+
+function getInitialTheme(): 'light' | 'dark' {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+  } catch {
+    // Default to light if storage unavailable
+  }
+  return 'light';
+}
+
+export default function App() {
+  const isOnline = useOnlineStatus();
+
+  const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'dark' ? '#0B0F14' : '#F8F9FA');
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  // Spot pricing state: initialize immediately from cache or defaults
+  const initialCache = useMemo(() => loadCachedSpot(), []);
+  const [baseRates, setBaseRates] = useState<SpotRates>(
+    () => initialCache?.rates ?? DEFAULT_SPOT_RATES
+  );
+  const [spotSource, setSpotSource] = useState<SpotSource>(() =>
+    initialCache ? 'cached' : 'default'
+  );
+  const [lastUpdated, setLastUpdated] = useState<string | null>(
+    () => initialCache?.lastUpdated ?? null
+  );
+  const [overrides, setOverrides] = useState<SpotOverrides>(() => loadSpotOverrides());
+  const [isFetchingSpot, setIsFetchingSpot] = useState(false);
+
+  const effectiveRates = useMemo(
+    () => mergeEffectiveRates(baseRates, overrides),
+    [baseRates, overrides]
+  );
+
+  const refreshSpot = useCallback(async () => {
+    if (!navigator.onLine) return;
+    setIsFetchingSpot(true);
+    try {
+      const payload = await fetchLiveSpotPrices(baseRates);
+      setBaseRates(payload.rates);
+      setLastUpdated(payload.lastUpdated);
+      setSpotSource('live');
+    } catch {
+      // Keep cached/default rates seamlessly on network or CORS errors
+    } finally {
+      setIsFetchingSpot(false);
+    }
+  }, [baseRates]);
+
+  useEffect(() => {
+    if (isOnline) {
+      refreshSpot();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOnline]);
+
+  // Spot edit modal state
+  const [spotModalOpen, setSpotModalOpen] = useState(false);
+  const [spotFocusMetal, setSpotFocusMetal] = useState<MetalKey | undefined>(undefined);
+
+  const handleOpenSpotEdit = useCallback((metal?: MetalKey) => {
+    setSpotFocusMetal(metal);
+    setSpotModalOpen(true);
+  }, []);
+
+  const handleSaveOverrides = useCallback((next: SpotOverrides) => {
+    setOverrides(next);
+    saveSpotOverrides(next);
+  }, []);
+
+  const handleResetOverrides = useCallback(() => {
+    setOverrides({});
+    saveSpotOverrides({});
+    if (navigator.onLine) {
+      refreshSpot();
+    }
+  }, [refreshSpot]);
+
+  // Stack & Lot management
+  const {
+    quantities,
+    setQuantity,
+    increment,
+    decrement,
+    addJunkLot,
+    removeJunkLot,
+    clearLot,
+    summary,
+  } = useStack(effectiveRates);
+
+  // Primary workspace tab ('coins' first so coins appear immediately without scrolling)
+  const [activeView, setActiveView] = useState<WorkspaceView>('coins');
+
+  // Catalog filtering
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredCoins = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return COINS.filter((coin) => {
+      if (activeCategory !== 'all' && coin.category !== activeCategory) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        coin.name.toLowerCase().includes(q) ||
+        coin.shortName.toLowerCase().includes(q) ||
+        coin.years.toLowerCase().includes(q) ||
+        coin.purityLabel.toLowerCase().includes(q) ||
+        (coin.notes?.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }, [activeCategory, searchQuery]);
+
+  return (
+    <div className="min-h-dvh flex flex-col bg-[#F8F9FA] dark:bg-[#0B0F14] text-slate-900 dark:text-slate-100">
+      <Header theme={theme} onToggleTheme={toggleTheme} />
+
+      <SpotTickerBar
+        rates={effectiveRates}
+        overrides={overrides}
+        source={spotSource}
+        lastUpdated={lastUpdated}
+        isOnline={isOnline}
+        isFetching={isFetchingSpot}
+        onRefresh={refreshSpot}
+        onEditSpot={handleOpenSpotEdit}
+      />
+
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-3.5 pb-24 space-y-4">
+        {!isOnline && (
+          <div
+            role="status"
+            className="rounded-xl border border-amber-300/80 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/30 px-4 py-2 text-xs text-amber-900 dark:text-amber-200"
+          >
+            Offline mode active — melt calculations are running on locally cached spot rates.
+          </div>
+        )}
+
+        {/* Primary View Switcher: Coins Tab First, Junk Silver Calculator Separate */}
+        <div
+          className="inline-flex w-full sm:w-auto p-1 rounded-xl bg-slate-200/75 dark:bg-[#11151C] border border-slate-200 dark:border-slate-800"
+          role="tablist"
+          aria-label="Calculator views"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeView === 'coins'}
+            onClick={() => setActiveView('coins')}
+            className={`flex-1 sm:flex-initial min-h-[44px] px-4 rounded-lg inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+              activeView === 'coins'
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <Coins className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Coins</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeView === 'junk-calc'}
+            onClick={() => setActiveView('junk-calc')}
+            className={`flex-1 sm:flex-initial min-h-[44px] px-4 rounded-lg inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+              activeView === 'junk-calc'
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <Calculator className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>$1 FV Calculator</span>
+          </button>
+        </div>
+
+        {activeView === 'coins' ? (
+          <div className="space-y-4">
+            <CategoryTabs
+              activeCategory={activeCategory}
+              onSelectCategory={setActiveCategory}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              resultCount={filteredCoins.length}
+            />
+
+            {filteredCoins.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11151C] px-6 py-12 text-center space-y-3">
+                <p className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                  No coins match your current filter
+                </p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  Try clearing your search or switching back to All Coins.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory('all');
+                    setSearchQuery('');
+                  }}
+                  className="min-h-[44px] px-4 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-amber-400 transition-colors"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : (
+              <section
+                aria-label="U.S. coin melt catalog"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"
+              >
+                {filteredCoins.map((coin) => (
+                  <CoinCard
+                    key={coin.id}
+                    coin={coin}
+                    rates={effectiveRates}
+                    quantity={quantities[coin.id] ?? 0}
+                    onIncrement={() => increment(coin.id, 1)}
+                    onDecrement={() => decrement(coin.id, 1)}
+                    onSetQuantity={(qty) => setQuantity(coin.id, qty)}
+                  />
+                ))}
+              </section>
+            )}
+          </div>
+        ) : (
+          <JunkSilverCalculator
+            silverSpot={effectiveRates.silver}
+            onAddJunkLot={addJunkLot}
+          />
+        )}
+      </main>
+
+      <StackDrawer
+        items={summary.items}
+        totalMeltValue={summary.totalMeltValue}
+        totalFaceValue={summary.totalFaceValue}
+        totalAswOz={summary.totalAswOz}
+        totalAgwOz={summary.totalAgwOz}
+        totalCoinCount={summary.totalCoinCount}
+        onIncrementCoin={(coinId) => increment(coinId, 1)}
+        onDecrementCoin={(coinId) => decrement(coinId, 1)}
+        onRemoveCoin={(coinId) => setQuantity(coinId, 0)}
+        onAdjustJunkLot={addJunkLot}
+        onRemoveJunkLot={removeJunkLot}
+        onClearLot={clearLot}
+      />
+
+      <SpotEditModal
+        isOpen={spotModalOpen}
+        focusMetal={spotFocusMetal}
+        baseRates={baseRates}
+        overrides={overrides}
+        onClose={() => setSpotModalOpen(false)}
+        onSave={handleSaveOverrides}
+        onResetAll={handleResetOverrides}
+      />
+    </div>
+  );
+}

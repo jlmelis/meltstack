@@ -1,0 +1,214 @@
+import React, { useEffect, useState } from 'react';
+import { ChevronDown, ChevronUp, RotateCcw, X } from 'lucide-react';
+import { MetalKey, SpotRates } from '../data/coins';
+import { METAL_META, SpotOverrides } from '../services/spotService';
+
+interface SpotEditModalProps {
+  isOpen: boolean;
+  focusMetal?: MetalKey;
+  baseRates: SpotRates;
+  overrides: SpotOverrides;
+  onClose: () => void;
+  onSave: (nextOverrides: SpotOverrides) => void;
+  onResetAll: () => void;
+}
+
+const PRIMARY_METALS: MetalKey[] = ['gold', 'silver'];
+const BASE_METALS: MetalKey[] = ['copper', 'nickel', 'zinc'];
+const ALL_METALS: MetalKey[] = [...PRIMARY_METALS, ...BASE_METALS];
+
+export const SpotEditModal: React.FC<SpotEditModalProps> = ({
+  isOpen,
+  focusMetal,
+  baseRates,
+  overrides,
+  onClose,
+  onSave,
+  onResetAll,
+}) => {
+  const [drafts, setDrafts] = useState<Record<MetalKey, string>>({
+    gold: '',
+    silver: '',
+    copper: '',
+    nickel: '',
+    zinc: '',
+  });
+  const [showBaseMetals, setShowBaseMetals] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setDrafts({
+      gold: String(overrides.gold ?? baseRates.gold),
+      silver: String(overrides.silver ?? baseRates.silver),
+      copper: String(overrides.copper ?? baseRates.copper),
+      nickel: String(overrides.nickel ?? baseRates.nickel),
+      zinc: String(overrides.zinc ?? baseRates.zinc),
+    });
+    if (focusMetal && BASE_METALS.includes(focusMetal)) {
+      setShowBaseMetals(true);
+    }
+  }, [isOpen, baseRates, overrides, focusMetal]);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const nextOverrides: SpotOverrides = {};
+    for (const metal of ALL_METALS) {
+      const parsed = parseFloat(drafts[metal]);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        if (Math.abs(parsed - baseRates[metal]) > 0.0001) {
+          nextOverrides[metal] = Math.round(parsed * 1000) / 1000;
+        }
+      }
+    }
+    onSave(nextOverrides);
+    onClose();
+  };
+
+  const handleResetSingle = (metal: MetalKey) => {
+    setDrafts((prev) => ({
+      ...prev,
+      [metal]: String(baseRates[metal]),
+    }));
+  };
+
+  const renderMetalRow = (metal: MetalKey) => {
+    const meta = METAL_META[metal];
+    const valNum = parseFloat(drafts[metal]);
+    const isModified =
+      Number.isFinite(valNum) && Math.abs(valNum - baseRates[metal]) > 0.0001;
+
+    return (
+      <div key={metal} className="flex items-center justify-between gap-3">
+        <label htmlFor={`spot-input-${metal}`} className="flex flex-col min-w-0">
+          <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
+            {meta.label}{' '}
+            <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+              ({meta.symbol})
+            </span>
+          </span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            Feed: ${baseRates[metal].toFixed(2)} {meta.unit}
+            {isModified && ' · Custom'}
+          </span>
+        </label>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {isModified && (
+            <button
+              type="button"
+              onClick={() => handleResetSingle(metal)}
+              aria-label={`Reset ${meta.label} to feed rate`}
+              title="Reset to feed rate"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          )}
+          <div className="relative w-32">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm text-slate-400 pointer-events-none">
+              $
+            </span>
+            <input
+              id={`spot-input-${metal}`}
+              type="number"
+              step="any"
+              min="0"
+              inputMode="decimal"
+              autoFocus={focusMetal === metal}
+              value={drafts[metal]}
+              onChange={(e) =>
+                setDrafts((prev) => ({ ...prev, [metal]: e.target.value }))
+              }
+              className="w-full min-h-[44px] pl-7 pr-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0F14] text-right font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="spot-modal-title"
+      onClick={onClose}
+    >
+      <div
+        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#11151C] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sm:hidden pt-3 pb-1">
+          <div className="w-10 h-1.5 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto" />
+        </div>
+
+        <div className="px-5 pt-4 pb-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div>
+            <h2
+              id="spot-modal-title"
+              className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100"
+            >
+              Spot Price Overrides
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Set custom dealer spot quotes for offline or local calculations.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close spot editor"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-5 pb-7 sm:pb-5 space-y-4">
+          <div className="space-y-3.5">{PRIMARY_METALS.map(renderMetalRow)}</div>
+
+          <div className="pt-1 border-t border-slate-100 dark:border-slate-800/80">
+            <button
+              type="button"
+              onClick={() => setShowBaseMetals((prev) => !prev)}
+              className="w-full min-h-[44px] flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+            >
+              <span>Base Metal Rates (Cu / Ni / Zn per lb)</span>
+              {showBaseMetals ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </button>
+
+            {showBaseMetals && (
+              <div className="mt-2 space-y-3.5">{BASE_METALS.map(renderMetalRow)}</div>
+            )}
+          </div>
+
+          <div className="pt-3 flex items-center gap-3 border-t border-slate-200 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => {
+                onResetAll();
+                onClose();
+              }}
+              className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+            >
+              Reset All to Live
+            </button>
+            <button
+              type="submit"
+              className="flex-1 min-h-[44px] px-4 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 text-sm font-semibold hover:bg-slate-800 dark:hover:bg-amber-400 active:scale-[0.98] transition"
+            >
+              Apply Spot Rates
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
