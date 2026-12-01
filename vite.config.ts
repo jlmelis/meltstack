@@ -11,7 +11,7 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         manifest: false, // Served from public/manifest.json
         includeAssets: [
           'manifest.json',
@@ -22,6 +22,7 @@ export default defineConfig(() => {
           'pwa-maskable-512x512.png',
         ],
         workbox: {
+          cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff,woff2}'],
           runtimeCaching: [
             {

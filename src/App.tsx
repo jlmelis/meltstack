@@ -291,32 +291,32 @@ export default function App() {
             </a>
           </span>
           <div className="flex items-center gap-2">
-            <span>Charts:</span>
+            <span>Quotes:</span>
             <a
-              href="https://www.tradingview.com/symbols/XAUUSD/"
+              href="https://www.cnbc.com/quotes/XAU="
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-amber-700 dark:hover:text-amber-400 underline decoration-dotted underline-offset-2"
             >
-              Gold (XAUUSD)
+              Gold (CNBC)
             </a>
             <span aria-hidden="true">·</span>
             <a
-              href="https://www.tradingview.com/symbols/XAGUSD/"
+              href="https://www.cnbc.com/quotes/XAG="
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-amber-700 dark:hover:text-amber-400 underline decoration-dotted underline-offset-2"
             >
-              Silver (XAGUSD)
+              Silver (CNBC)
             </a>
             <span aria-hidden="true">·</span>
             <a
-              href="https://www.tradingview.com/symbols/COMEX-HG1!/"
+              href="https://www.cnbc.com/quotes/@HG.1"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-amber-700 dark:hover:text-amber-400 underline decoration-dotted underline-offset-2"
             >
-              Copper (HG)
+              Copper (CNBC)
             </a>
           </div>
         </footer>

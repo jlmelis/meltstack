@@ -33,9 +33,9 @@ export const METAL_META: Record<
 };
 
 export const SPOT_CHART_LINKS: Partial<Record<MetalKey, { label: string; url: string }>> = {
-  gold: { label: 'XAUUSD', url: 'https://www.tradingview.com/symbols/XAUUSD/' },
-  silver: { label: 'XAGUSD', url: 'https://www.tradingview.com/symbols/XAGUSD/' },
-  copper: { label: 'HG1!', url: 'https://www.tradingview.com/symbols/COMEX-HG1!/' },
+  gold: { label: 'CNBC XAU=', url: 'https://www.cnbc.com/quotes/XAU=' },
+  silver: { label: 'CNBC XAG=', url: 'https://www.cnbc.com/quotes/XAG=' },
+  copper: { label: 'CNBC HG', url: 'https://www.cnbc.com/quotes/@HG.1' },
 };
 
 async function fetchWithTimeout(url: string, timeoutMs = 5000): Promise<Response> {
