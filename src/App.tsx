@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Calculator, Coins } from 'lucide-react';
 import { CategoryTabs } from './components/CategoryTabs';
 import { CoinCard } from './components/CoinCard';
@@ -84,27 +84,68 @@ export default function App() {
     [baseRates, overrides]
   );
 
+  const isFetchingRef = useRef(false);
+  const lastFetchedAtRef = useRef<number>(
+    initialCache?.lastUpdated ? Date.parse(initialCache.lastUpdated) || 0 : 0
+  );
+  const baseRatesRef = useRef(baseRates);
+  baseRatesRef.current = baseRates;
+
   const refreshSpot = useCallback(async () => {
-    if (!navigator.onLine) return;
+    if (!navigator.onLine || isFetchingRef.current) return;
+    isFetchingRef.current = true;
     setIsFetchingSpot(true);
     try {
-      const payload = await fetchLiveSpotPrices(baseRates);
+      const payload = await fetchLiveSpotPrices(baseRatesRef.current);
       setBaseRates(payload.rates);
       setLastUpdated(payload.lastUpdated);
       setSpotSource('live');
+      lastFetchedAtRef.current = Date.now();
     } catch {
       // Keep cached/default rates seamlessly on network or CORS errors
     } finally {
+      isFetchingRef.current = false;
       setIsFetchingSpot(false);
     }
-  }, [baseRates]);
+  }, []);
 
+  // Fetch on initial mount and when coming back online
   useEffect(() => {
     if (isOnline) {
       refreshSpot();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOnline]);
+  }, [isOnline, refreshSpot]);
+
+  // 60s active-tab polling + instant resume refresh if >30s stale
+  useEffect(() => {
+    const POLL_INTERVAL_MS = 60_000;
+    const STALE_THRESHOLD_MS = 30_000;
+
+    const refreshIfStale = () => {
+      if (
+        navigator.onLine &&
+        document.visibilityState === 'visible' &&
+        Date.now() - lastFetchedAtRef.current >= STALE_THRESHOLD_MS
+      ) {
+        refreshSpot();
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      if (navigator.onLine && document.visibilityState === 'visible') {
+        refreshSpot();
+      }
+    }, POLL_INTERVAL_MS);
+
+    document.addEventListener('visibilitychange', refreshIfStale);
+    window.addEventListener('focus', refreshIfStale);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', refreshIfStale);
+      window.removeEventListener('focus', refreshIfStale);
+    };
+  }, [refreshSpot]);
 
   // Spot edit modal state
   const [spotModalOpen, setSpotModalOpen] = useState(false);

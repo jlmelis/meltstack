@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Database, Pencil, RefreshCw, Wifi, WifiOff } from 'lucide-react';
 import { MetalKey, SpotRates } from '../data/coins';
 import {
@@ -32,6 +32,12 @@ export const SpotTickerBar: React.FC<SpotTickerBarProps> = ({
   onEditSpot,
 }) => {
   const hasCustom = Object.keys(overrides).length > 0;
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setTick((t) => t + 1), 15_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const renderStatus = () => {
     if (hasCustom) {
