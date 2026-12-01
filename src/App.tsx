@@ -143,9 +143,10 @@ export default function App() {
   // Primary workspace tab ('coins' first so coins appear immediately without scrolling)
   const [activeView, setActiveView] = useState<WorkspaceView>('coins');
 
-  // Catalog filtering
+  // Catalog filtering & collapsible card state (collapsed by default for minimal scrolling)
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [expandedCoins, setExpandedCoins] = useState<Record<string, boolean>>({});
 
   const filteredCoins = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -163,6 +164,26 @@ export default function App() {
       );
     });
   }, [activeCategory, searchQuery]);
+
+  const allVisibleExpanded = useMemo(
+    () => filteredCoins.length > 0 && filteredCoins.every((c) => !!expandedCoins[c.id]),
+    [filteredCoins, expandedCoins]
+  );
+
+  const handleToggleCoin = useCallback((coinId: string) => {
+    setExpandedCoins((prev) => ({ ...prev, [coinId]: !prev[coinId] }));
+  }, []);
+
+  const handleToggleExpandAll = useCallback(() => {
+    setExpandedCoins((prev) => {
+      const next = { ...prev };
+      const target = !allVisibleExpanded;
+      for (const coin of filteredCoins) {
+        next[coin.id] = target;
+      }
+      return next;
+    });
+  }, [allVisibleExpanded, filteredCoins]);
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#F8F9FA] dark:bg-[#0B0F14] text-slate-900 dark:text-slate-100">
@@ -241,6 +262,8 @@ export default function App() {
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               resultCount={filteredCoins.length}
+              allExpanded={allVisibleExpanded}
+              onToggleExpandAll={handleToggleExpandAll}
             />
 
             {filteredCoins.length === 0 ? (
@@ -265,7 +288,7 @@ export default function App() {
             ) : (
               <section
                 aria-label="U.S. coin melt catalog"
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 items-start"
               >
                 {filteredCoins.map((coin) => (
                   <CoinCard
@@ -273,6 +296,8 @@ export default function App() {
                     coin={coin}
                     rates={effectiveRates}
                     quantity={quantities[coin.id] ?? 0}
+                    isExpanded={!!expandedCoins[coin.id]}
+                    onToggleExpand={() => handleToggleCoin(coin.id)}
                     onIncrement={() => increment(coin.id, 1)}
                     onDecrement={() => decrement(coin.id, 1)}
                     onSetQuantity={(qty) => setQuantity(coin.id, qty)}

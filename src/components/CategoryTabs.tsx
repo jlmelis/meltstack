@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X } from 'lucide-react';
+import { ChevronsDownUp, ChevronsUpDown, Search, X } from 'lucide-react';
 import { CATEGORY_TABS, CategoryFilter } from '../data/coins';
 
 interface CategoryTabsProps {
@@ -8,6 +8,8 @@ interface CategoryTabsProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
   resultCount: number;
+  allExpanded: boolean;
+  onToggleExpandAll: () => void;
 }
 
 export const CategoryTabs: React.FC<CategoryTabsProps> = ({
@@ -16,11 +18,13 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
   searchQuery,
   onSearchChange,
   resultCount,
+  allExpanded,
+  onToggleExpandAll,
 }) => {
   return (
-    <section aria-label="Filter coin catalog" className="space-y-3">
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <div className="relative flex-1">
+    <section aria-label="Filter coin catalog" className="space-y-2.5">
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1 min-w-0">
           <Search
             className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
@@ -29,7 +33,7 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search U.S. coins, years, or alloys (e.g. Morgan, 1964, War Nickel)..."
+            placeholder="Search U.S. coins, years, or alloys..."
             aria-label="Search U.S. coins"
             className="w-full min-h-[44px] pl-10 pr-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11151C] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
           />
@@ -45,7 +49,26 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
           )}
         </div>
 
-        <div className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums whitespace-nowrap shrink-0">
+        <button
+          type="button"
+          onClick={onToggleExpandAll}
+          disabled={resultCount === 0}
+          className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11151C] text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        >
+          {allExpanded ? (
+            <>
+              <ChevronsDownUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Collapse</span>
+            </>
+          ) : (
+            <>
+              <ChevronsUpDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Expand All</span>
+            </>
+          )}
+        </button>
+
+        <div className="hidden md:block text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums whitespace-nowrap shrink-0 pl-1">
           {resultCount} {resultCount === 1 ? 'coin' : 'coins'}
         </div>
       </div>
