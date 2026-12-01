@@ -59,38 +59,24 @@ async function fetchFromGoldApi(): Promise<{ gold: number; silver: number; provi
   return { gold, silver, provider: 'Gold-API' };
 }
 
-async function fetchFromGoldPriceOrg(): Promise<{ gold: number; silver: number; provider: string }> {
-  const res = await fetchWithTimeout('https://data-asg.goldprice.org/dbXRates/USD');
+async function fetchFromCurrencyFeed(
+  url: string,
+  provider: string
+): Promise<{ gold: number; silver: number; provider: string }> {
+  const res = await fetchWithTimeout(url);
   if (!res.ok) {
-    throw new Error('GoldPrice.org returned non-OK status');
-  }
-  const data = await res.json();
-  const item = data?.items?.[0];
-  const gold = Number(item?.xauPrice);
-  const silver = Number(item?.xagPrice);
-  if (!Number.isFinite(gold) || !Number.isFinite(silver) || gold <= 0 || silver <= 0) {
-    throw new Error('Invalid prices from GoldPrice.org');
-  }
-  return { gold, silver, provider: 'GoldPrice.org' };
-}
-
-async function fetchFromCurrencyCdn(): Promise<{ gold: number; silver: number; provider: string }> {
-  const res = await fetchWithTimeout(
-    'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json'
-  );
-  if (!res.ok) {
-    throw new Error('Currency-API returned non-OK status');
+    throw new Error(`${provider} returned non-OK status`);
   }
   const data = await res.json();
   const xauPerUsd = Number(data?.usd?.xau);
   const xagPerUsd = Number(data?.usd?.xag);
   if (!Number.isFinite(xauPerUsd) || !Number.isFinite(xagPerUsd) || xauPerUsd <= 0 || xagPerUsd <= 0) {
-    throw new Error('Invalid rates from Currency-API');
+    throw new Error(`Invalid rates from ${provider}`);
   }
   return {
     gold: Math.round((1 / xauPerUsd) * 100) / 100,
     silver: Math.round((1 / xagPerUsd) * 100) / 100,
-    provider: 'Exchange CDN',
+    provider,
   };
 }
 
@@ -169,7 +155,19 @@ export function mergeEffectiveRates(baseRates: SpotRates, overrides: SpotOverrid
 }
 
 export async function fetchLiveSpotPrices(currentBaseRates: SpotRates): Promise<CachedSpotPayload> {
-  const providers = [fetchFromGoldApi, fetchFromGoldPriceOrg, fetchFromCurrencyCdn];
+  const providers = [
+    fetchFromGoldApi,
+    () =>
+      fetchFromCurrencyFeed(
+        'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',
+        'Exchange CDN'
+      ),
+    () =>
+      fetchFromCurrencyFeed(
+        'https://latest.currency-api.pages.dev/v1/currencies/usd.json',
+        'Exchange Mirror'
+      ),
+  ];
   let lastErr: unknown = null;
 
   for (const providerFn of providers) {
