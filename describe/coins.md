@@ -14,9 +14,12 @@ The tab "Coins" lists 24 kinds of U.S. coin and what the metal in one of each is
 - An empty field means none. There is never fewer than none.
 
 ## Finding a coin
-- "Search U.S. coins" looks in names, years, metals and notes. "Clear search" empties it.
+- "Search U.S. coins" looks in names, years, metals and notes. "Clear search" empties it. The hint in the empty field is "Search U.S. coins", short enough to be read whole on a phone.
 - The tabs "All Coins", "90% Silver", "40% / 35% Silver", ".999 Bullion", "Gold" and "Base Metals" show one group. Search and tab work together.
 - If nothing fits it says "No coins match your current filter", with "Reset Filters".
+
+## 1943 cents
+Cents from 1943 are steel, not copper. The note on "95% Copper Lincoln Cent" says "1943 cents are steel and do not count here."
 
 ## The coins
 "Saved as" is the name used in saved stacks. It must never change.
@@ -110,6 +113,16 @@ check: nothing found
   see "No coins match your current filter"
   press "Reset Filters"
   see "90% Silver Dime" in "U.S. coin melt catalog"
+
+check: 1943 cents are steel
+  type "1943" into "Search U.S. coins"
+  see "95% Copper Lincoln Cent" in "U.S. coin melt catalog"
+  press "Expand All"
+  see "1943 cents are steel and do not count here." in "U.S. coin melt catalog"
+
+picture: long coin names
+  press "Gold"
+  see "American Gold Eagle (1/10 oz)" in "U.S. coin melt catalog"
 
 picture: an open coin
   type "dime" into "Search U.S. coins"

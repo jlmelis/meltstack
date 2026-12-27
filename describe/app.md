@@ -16,6 +16,9 @@ What matters most, in order:
 
 ## Rules that apply everywhere
 - Everything is in U.S. dollars. Gold and silver are weighed in troy ounces ("ozt").
+- Every price or amount of $1,000 or more has a comma, such as "$4,000.00". Only the number inside a field you type in is plain.
+- Coin names are never cut off, on a phone or a wide screen. A long name wraps onto another line.
+- New prices arriving never change what you are typing, in any field.
 - There are no accounts and no server. The stack, the prices and the light or dark choice are kept in this browser, on this device only. Nobody else can see them. If the browser's data is cleared they are gone, and there is no backup.
 - After one visit with signal, the app opens and works with none. It then shows "Offline mode active — melt calculations are running on locally cached spot rates."
 - It can be installed like an app. Where the browser allows it there is an "Install App" button. On an iPhone or iPad an "Install" button opens "Install MeltStack on iOS", which explains how. Once installed, neither shows.
