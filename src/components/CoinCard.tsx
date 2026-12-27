@@ -113,10 +113,10 @@ export const CoinCard: React.FC<CoinCardProps> = ({
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <CoinEmblem coin={coin} />
           <div className="min-w-0 flex-1">
-            <h3 className="font-display text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-slate-50 leading-tight truncate">
+            <h3 className="font-display text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-slate-50 leading-tight break-words">
               {coin.name}
             </h3>
-            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
               <span>{coin.years}</span>
               <span aria-hidden="true"> · </span>
               <span>{coin.purityLabel}</span>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Minus, Plus, Trash2, X } from 'lucide-react';
 import { formatCurrency, formatFaceValue, formatOz } from '../data/coins';
-import { JunkStandard, StackLineItem } from '../hooks/useStack';
+import { StackLineItem } from '../hooks/useStack';
 
 interface StackDrawerProps {
   items: StackLineItem[];
@@ -13,7 +13,7 @@ interface StackDrawerProps {
   onIncrementCoin: (coinId: string) => void;
   onDecrementCoin: (coinId: string) => void;
   onRemoveCoin: (coinId: string) => void;
-  onAdjustJunkLot: (deltaFace: number, standard: JunkStandard) => void;
+  onAdjustJunkLot: (lotId: string, deltaFace: number) => void;
   onRemoveJunkLot: (lotId: string) => void;
   onClearLot: () => void;
 }
@@ -33,6 +33,7 @@ export const StackDrawer: React.FC<StackDrawerProps> = ({
   onClearLot,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isConfirmingClear, setIsConfirmingClear] = useState(false);
 
   const preciousSummary = (() => {
     const parts: string[] = [];
@@ -73,7 +74,7 @@ export const StackDrawer: React.FC<StackDrawerProps> = ({
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {items.length} {items.length === 1 ? 'line item' : 'line items'}
-                  {totalCoinCount > 0 ? ` · ${totalCoinCount} coins` : ''}
+                  {totalCoinCount > 0 ? ` · ${totalCoinCount} ${totalCoinCount === 1 ? 'coin' : 'coins'}` : ''}
                 </p>
               </div>
 
@@ -81,10 +82,7 @@ export const StackDrawer: React.FC<StackDrawerProps> = ({
                 {items.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => {
-                      onClearLot();
-                      setIsOpen(false);
-                    }}
+                    onClick={() => setIsConfirmingClear(true)}
                     className="min-h-[44px] px-3 rounded-xl border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-400 text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -156,10 +154,10 @@ export const StackDrawer: React.FC<StackDrawerProps> = ({
                     return (
                       <div
                         key={item.coin.id}
-                        className="py-3.5 flex items-center justify-between gap-3"
+                        className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3"
                       >
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                        <div className="min-w-0 sm:flex-1">
+                          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 break-words">
                             {item.coin.name}
                           </p>
                           <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums mt-0.5">
@@ -179,7 +177,7 @@ export const StackDrawer: React.FC<StackDrawerProps> = ({
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
-                            <span className="w-9 text-center font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-slate-100">
+                            <span className="min-w-9 text-center font-mono tabular-nums text-sm font-semibold text-slate-900 dark:text-slate-100">
                               {item.quantity}
                             </span>
                             <button
@@ -192,7 +190,7 @@ export const StackDrawer: React.FC<StackDrawerProps> = ({
                             </button>
                           </div>
 
-                          <div className="w-20 text-right font-mono tabular-nums text-sm font-bold text-slate-900 dark:text-slate-50">
+                          <div className="min-w-20 flex-1 sm:flex-initial text-right font-mono tabular-nums text-sm font-bold text-slate-900 dark:text-slate-50">
                             {formatCurrency(item.totalMelt, 2)}
                           </div>
 
@@ -212,10 +210,10 @@ export const StackDrawer: React.FC<StackDrawerProps> = ({
                   return (
                     <div
                       key={item.lot.id}
-                      className="py-3.5 flex items-center justify-between gap-3"
+                      className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3"
                     >
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <div className="min-w-0 sm:flex-1">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 break-words">
                           {item.label}
                         </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums mt-0.5">
@@ -227,19 +225,19 @@ export const StackDrawer: React.FC<StackDrawerProps> = ({
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
-                            onClick={() => onAdjustJunkLot(-1, item.lot.standard)}
+                            onClick={() => onAdjustJunkLot(item.lot.id, -1)}
                             disabled={item.lot.faceValue <= 1}
                             aria-label={`Subtract $1 face from ${item.label}`}
                             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
-                          <span className="w-12 text-center font-mono tabular-nums text-xs font-semibold text-slate-900 dark:text-slate-100">
-                            ${item.lot.faceValue.toFixed(0)}
+                          <span className="min-w-16 px-1 text-center font-mono tabular-nums text-xs font-semibold text-slate-900 dark:text-slate-100">
+                            {formatFaceValue(item.lot.faceValue)}
                           </span>
                           <button
                             type="button"
-                            onClick={() => onAdjustJunkLot(1, item.lot.standard)}
+                            onClick={() => onAdjustJunkLot(item.lot.id, 1)}
                             aria-label={`Add $1 face to ${item.label}`}
                             className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                           >
@@ -247,7 +245,7 @@ export const StackDrawer: React.FC<StackDrawerProps> = ({
                           </button>
                         </div>
 
-                        <div className="w-20 text-right font-mono tabular-nums text-sm font-bold text-slate-900 dark:text-slate-50">
+                        <div className="min-w-20 flex-1 sm:flex-initial text-right font-mono tabular-nums text-sm font-bold text-slate-900 dark:text-slate-50">
                           {formatCurrency(item.totalMelt, 2)}
                         </div>
 
@@ -264,6 +262,55 @@ export const StackDrawer: React.FC<StackDrawerProps> = ({
                   );
                 })
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isOpen && isConfirmingClear && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="clear-stack-title"
+          aria-describedby="clear-stack-text"
+          onClick={() => setIsConfirmingClear(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#11151C] border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-1">
+              <h2
+                id="clear-stack-title"
+                className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100"
+              >
+                Clear your whole stack?
+              </h2>
+              <p id="clear-stack-text" className="text-sm text-slate-600 dark:text-slate-400">
+                This can't be undone.
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setIsConfirmingClear(false)}
+                className="flex-1 min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                Keep Stack
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClearLot();
+                  setIsConfirmingClear(false);
+                  setIsOpen(false);
+                }}
+                className="flex-1 min-h-[44px] px-4 rounded-xl bg-red-700 text-white text-sm font-semibold hover:bg-red-800 transition-colors"
+              >
+                Yes, Clear It
+              </button>
             </div>
           </div>
         </div>

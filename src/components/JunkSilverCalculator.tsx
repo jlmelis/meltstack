@@ -71,9 +71,9 @@ export const JunkSilverCalculator: React.FC<JunkSilverCalculatorProps> = ({
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="w-full sm:w-auto text-left sm:text-right">
           <span className="block text-[11px] text-slate-500 dark:text-slate-400">
-            Multiplier at ${silverSpot.toFixed(2)}/ozt
+            Multiplier at {formatCurrency(silverSpot, 2)}/ozt
           </span>
           <span className="font-mono tabular-nums text-base font-bold text-emerald-700 dark:text-emerald-400">
             {multiplier.toFixed(2)}× face
@@ -193,7 +193,7 @@ export const JunkSilverCalculator: React.FC<JunkSilverCalculatorProps> = ({
             ) : (
               <>
                 <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Add ${parsedFace.toFixed(2)} FV to Stack</span>
+                <span>Add {formatCurrency(parsedFace, 2)} FV to Stack</span>
               </>
             )}
           </button>

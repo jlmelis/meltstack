@@ -180,6 +180,16 @@ export function useStack(rates: SpotRates) {
     });
   }, []);
 
+  const adjustJunkLot = useCallback((lotId: string, deltaFace: number) => {
+    setStack((prev) => ({
+      ...prev,
+      junkLots: prev.junkLots.map((lot) => {
+        const faceValue = Math.round((lot.faceValue + deltaFace) * 100) / 100;
+        return lot.id === lotId && faceValue > 0 ? { ...lot, faceValue } : lot;
+      }),
+    }));
+  }, []);
+
   const removeJunkLot = useCallback((lotId: string) => {
     setStack((prev) => ({
       ...prev,
@@ -268,6 +278,7 @@ export function useStack(rates: SpotRates) {
     increment,
     decrement,
     addJunkLot,
+    adjustJunkLot,
     removeJunkLot,
     clearLot,
     summary,

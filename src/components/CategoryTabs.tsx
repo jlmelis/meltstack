@@ -33,9 +33,9 @@ export const CategoryTabs: React.FC<CategoryTabsProps> = ({
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search U.S. coins, years, or alloys..."
+            placeholder="Search U.S. coins"
             aria-label="Search U.S. coins"
-            className="w-full min-h-[44px] pl-10 pr-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11151C] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+            className={`w-full min-h-[44px] pl-10 ${searchQuery ? 'pr-10' : 'pr-1'} rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#11151C] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500`}
           />
           {searchQuery && (
             <button

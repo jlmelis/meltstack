@@ -3,12 +3,11 @@ import { MetalKey, SpotRates } from '../data/coins';
 const SPOT_CACHE_KEY = 'meltstack_spot_cache_v1';
 const SPOT_OVERRIDES_KEY = 'meltstack_spot_overrides_v1';
 
-export type SpotSource = 'live' | 'cached' | 'default' | 'custom';
-
 export interface CachedSpotPayload {
   rates: SpotRates;
   lastUpdated: string; // ISO timestamp
   provider: string;
+  copperFetched: boolean; // false while copper is still the built-in price
 }
 
 export type SpotOverrides = Partial<Record<MetalKey, number>>;
@@ -121,9 +120,17 @@ export function loadCachedSpot(): CachedSpotPayload | null {
         rates: {
           ...DEFAULT_SPOT_RATES,
           ...parsed.rates,
+          // These two have no live price
+          nickel: DEFAULT_SPOT_RATES.nickel,
+          zinc: DEFAULT_SPOT_RATES.zinc,
         },
-        lastUpdated: parsed.lastUpdated || new Date().toISOString(),
+        lastUpdated: parsed.lastUpdated || '',
         provider: parsed.provider || 'Cached',
+        // Prices saved by earlier versions do not say, so compare with the built-in price
+        copperFetched:
+          parsed.copperFetched ??
+          (typeof parsed.rates.copper === 'number' &&
+            parsed.rates.copper !== DEFAULT_SPOT_RATES.copper),
       };
     }
     return null;
@@ -180,7 +187,10 @@ export function mergeEffectiveRates(baseRates: SpotRates, overrides: SpotOverrid
   };
 }
 
-export async function fetchLiveSpotPrices(currentBaseRates: SpotRates): Promise<CachedSpotPayload> {
+export async function fetchLiveSpotPrices(
+  previous: CachedSpotPayload | null
+): Promise<CachedSpotPayload> {
+  const currentBaseRates = previous?.rates ?? DEFAULT_SPOT_RATES;
   const providers: Array<
     () => Promise<{ gold: number; silver: number; copper?: number; provider: string }>
   > = [
@@ -210,6 +220,7 @@ export async function fetchLiveSpotPrices(currentBaseRates: SpotRates): Promise<
         },
         lastUpdated: new Date().toISOString(),
         provider: result.provider,
+        copperFetched: result.copper !== undefined || (previous?.copperFetched ?? false),
       };
       saveCachedSpot(payload);
       return payload;
@@ -222,14 +233,14 @@ export async function fetchLiveSpotPrices(currentBaseRates: SpotRates): Promise<
 }
 
 export function formatRelativeTimestamp(isoString: string | null): string {
-  if (!isoString) return 'Baseline rates';
+  if (!isoString) return 'Not current';
   const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return 'Baseline rates';
+  if (Number.isNaN(date.getTime())) return 'Not current';
   const diffMs = Date.now() - date.getTime();
   const diffMin = Math.floor(diffMs / 60000);
   if (diffMin < 1) return 'Just now';
   if (diffMin < 60) return `${diffMin}m ago`;
   const diffHours = Math.floor(diffMin / 60);
   if (diffHours < 24) return `${diffHours}h ago`;
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return `${Math.floor(diffHours / 24)}d ago`;
 }

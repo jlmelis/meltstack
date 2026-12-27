@@ -353,7 +353,7 @@ export const COINS: CoinSpec[] = [
       { metal: 'copper', fraction: 0.95 },
       { metal: 'zinc', fraction: 0.05 },
     ],
-    notes: 'Pre-mid-1982 bronze/brass penny',
+    notes: 'Pre-mid-1982 bronze/brass penny. 1943 cents are steel and do not count here.',
   },
   {
     id: 'base-zinc-cent',

@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, ExternalLink, RotateCcw, X } from 'lucide-react';
-import { MetalKey, SpotRates } from '../data/coins';
+import { MetalKey, SpotRates, formatCurrency } from '../data/coins';
 import { METAL_META, SPOT_CHART_LINKS, SpotOverrides } from '../services/spotService';
 
 interface SpotEditModalProps {
-  isOpen: boolean;
   focusMetal?: MetalKey;
   baseRates: SpotRates;
+  fetched: MetalKey[]; // metals whose price has ever been fetched
   overrides: SpotOverrides;
   onClose: () => void;
   onSave: (nextOverrides: SpotOverrides) => void;
@@ -15,69 +15,73 @@ interface SpotEditModalProps {
 
 const PRIMARY_METALS: MetalKey[] = ['gold', 'silver'];
 const BASE_METALS: MetalKey[] = ['copper', 'nickel', 'zinc'];
+const FIXED_METALS: MetalKey[] = ['nickel', 'zinc']; // no live price exists
 const ALL_METALS: MetalKey[] = [...PRIMARY_METALS, ...BASE_METALS];
 
 export const SpotEditModal: React.FC<SpotEditModalProps> = ({
-  isOpen,
   focusMetal,
   baseRates,
+  fetched,
   overrides,
   onClose,
   onSave,
   onResetAll,
 }) => {
-  const [drafts, setDrafts] = useState<Record<MetalKey, string>>({
-    gold: '',
-    silver: '',
-    copper: '',
-    nickel: '',
-    zinc: '',
-  });
-  const [showBaseMetals, setShowBaseMetals] = useState(false);
+  // Only what was changed here: text typed, or null once put back to the usual price.
+  // Fields left alone have no entry, so they follow new prices as they arrive.
+  const [drafts, setDrafts] = useState<Partial<Record<MetalKey, string | null>>>({});
+  const [showBaseMetals, setShowBaseMetals] = useState(
+    () => focusMetal !== undefined && BASE_METALS.includes(focusMetal)
+  );
 
-  useEffect(() => {
-    if (!isOpen) return;
-    setDrafts({
-      gold: String(overrides.gold ?? baseRates.gold),
-      silver: String(overrides.silver ?? baseRates.silver),
-      copper: String(overrides.copper ?? baseRates.copper),
-      nickel: String(overrides.nickel ?? baseRates.nickel),
-      zinc: String(overrides.zinc ?? baseRates.zinc),
-    });
-    if (focusMetal && BASE_METALS.includes(focusMetal)) {
-      setShowBaseMetals(true);
+  const shownValue = (metal: MetalKey): string => {
+    const draft = drafts[metal];
+    if (draft === undefined) return String(overrides[metal] ?? baseRates[metal]);
+    return draft ?? String(baseRates[metal]);
+  };
+
+  // The person's own price for a metal, or undefined for the usual one
+  const ownPrice = (metal: MetalKey): number | undefined => {
+    const draft = drafts[metal];
+    if (draft === undefined) return overrides[metal];
+    const parsed = parseFloat(draft ?? '');
+    if (!Number.isFinite(parsed) || Math.abs(parsed - baseRates[metal]) <= 0.0001) {
+      return undefined;
     }
-  }, [isOpen, baseRates, overrides, focusMetal]);
-
-  if (!isOpen) return null;
+    return Math.round(parsed * 1000) / 1000;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const nextOverrides: SpotOverrides = {};
     for (const metal of ALL_METALS) {
-      const parsed = parseFloat(drafts[metal]);
-      if (Number.isFinite(parsed) && parsed >= 0) {
-        if (Math.abs(parsed - baseRates[metal]) > 0.0001) {
-          nextOverrides[metal] = Math.round(parsed * 1000) / 1000;
-        }
+      const price = ownPrice(metal);
+      if (price === undefined) continue;
+      if (price < 0) {
+        // Only possible in the folded-away fields; the browser stops the visible ones
+        setShowBaseMetals(true);
+        return;
       }
+      nextOverrides[metal] = price;
     }
     onSave(nextOverrides);
     onClose();
   };
 
   const handleResetSingle = (metal: MetalKey) => {
-    setDrafts((prev) => ({
-      ...prev,
-      [metal]: String(baseRates[metal]),
-    }));
+    setDrafts((prev) => ({ ...prev, [metal]: null }));
   };
 
   const renderMetalRow = (metal: MetalKey) => {
     const meta = METAL_META[metal];
-    const valNum = parseFloat(drafts[metal]);
-    const isModified =
-      Number.isFinite(valNum) && Math.abs(valNum - baseRates[metal]) > 0.0001;
+    const isModified = ownPrice(metal) !== undefined;
+    const isFixed = FIXED_METALS.includes(metal);
+    const price = `${formatCurrency(baseRates[metal], 2)} ${meta.unit}`;
+    const usualPrice = isFixed
+      ? `Fixed: ${price}, not live`
+      : fetched.includes(metal)
+      ? `Feed: ${price}`
+      : `Built-in: ${price}, not current`;
 
     const chartLink = SPOT_CHART_LINKS[metal];
 
@@ -95,7 +99,7 @@ export const SpotEditModal: React.FC<SpotEditModalProps> = ({
           </label>
           <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 flex-wrap">
             <span>
-              Feed: ${baseRates[metal].toFixed(2)} {meta.unit}
+              {usualPrice}
               {isModified && ' · Custom'}
             </span>
             {chartLink && (
@@ -120,8 +124,8 @@ export const SpotEditModal: React.FC<SpotEditModalProps> = ({
             <button
               type="button"
               onClick={() => handleResetSingle(metal)}
-              aria-label={`Reset ${meta.label} to feed rate`}
-              title="Reset to feed rate"
+              aria-label={`Reset ${meta.label} to ${isFixed ? 'fixed' : 'feed'} rate`}
+              title={`Reset to ${isFixed ? 'fixed' : 'feed'} rate`}
               className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
@@ -138,7 +142,7 @@ export const SpotEditModal: React.FC<SpotEditModalProps> = ({
               min="0"
               inputMode="decimal"
               autoFocus={focusMetal === metal}
-              value={drafts[metal]}
+              value={shownValue(metal)}
               onChange={(e) =>
                 setDrafts((prev) => ({ ...prev, [metal]: e.target.value }))
               }

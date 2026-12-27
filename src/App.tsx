@@ -8,14 +8,14 @@ import { PWAUpdateBanner } from './components/PWAUpdateBanner';
 import { SpotEditModal } from './components/SpotEditModal';
 import { SpotTickerBar } from './components/SpotTickerBar';
 import { StackDrawer } from './components/StackDrawer';
-import { COINS, CategoryFilter, MetalKey, SpotRates } from './data/coins';
+import { COINS, CategoryFilter, MetalKey } from './data/coins';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { usePWAUpdate } from './hooks/usePWAUpdate';
 import { useStack } from './hooks/useStack';
 import {
   DEFAULT_SPOT_RATES,
+  CachedSpotPayload,
   SpotOverrides,
-  SpotSource,
   fetchLiveSpotPrices,
   loadCachedSpot,
   loadSpotOverrides,
@@ -65,17 +65,14 @@ export default function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  // Spot pricing state: initialize immediately from cache or defaults
-  const initialCache = useMemo(() => loadCachedSpot(), []);
-  const [baseRates, setBaseRates] = useState<SpotRates>(
-    () => initialCache?.rates ?? DEFAULT_SPOT_RATES
-  );
-  const [spotSource, setSpotSource] = useState<SpotSource>(() =>
-    initialCache ? 'cached' : 'default'
-  );
-  const [lastUpdated, setLastUpdated] = useState<string | null>(
-    () => initialCache?.lastUpdated ?? null
-  );
+  // The last prices fetched, or null if none ever were
+  const [spot, setSpot] = useState<CachedSpotPayload | null>(() => loadCachedSpot());
+  const [lastUpdateWorked, setLastUpdateWorked] = useState(false);
+  const baseRates = spot?.rates ?? DEFAULT_SPOT_RATES;
+  const fetchedMetals: MetalKey[] = [
+    ...(spot ? (['gold', 'silver'] as const) : []),
+    ...(spot?.copperFetched ? (['copper'] as const) : []),
+  ];
   const [overrides, setOverrides] = useState<SpotOverrides>(() => loadSpotOverrides());
   const [isFetchingSpot, setIsFetchingSpot] = useState(false);
 
@@ -86,23 +83,22 @@ export default function App() {
 
   const isFetchingRef = useRef(false);
   const lastFetchedAtRef = useRef<number>(
-    initialCache?.lastUpdated ? Date.parse(initialCache.lastUpdated) || 0 : 0
+    spot ? Date.parse(spot.lastUpdated) || 0 : 0
   );
-  const baseRatesRef = useRef(baseRates);
-  baseRatesRef.current = baseRates;
+  const spotRef = useRef(spot);
+  spotRef.current = spot;
 
   const refreshSpot = useCallback(async () => {
     if (!navigator.onLine || isFetchingRef.current) return;
     isFetchingRef.current = true;
     setIsFetchingSpot(true);
     try {
-      const payload = await fetchLiveSpotPrices(baseRatesRef.current);
-      setBaseRates(payload.rates);
-      setLastUpdated(payload.lastUpdated);
-      setSpotSource('live');
+      setSpot(await fetchLiveSpotPrices(spotRef.current));
+      setLastUpdateWorked(true);
       lastFetchedAtRef.current = Date.now();
     } catch {
-      // Keep cached/default rates seamlessly on network or CORS errors
+      // Keep the prices we have, but stop calling them live
+      setLastUpdateWorked(false);
     } finally {
       isFetchingRef.current = false;
       setIsFetchingSpot(false);
@@ -113,6 +109,8 @@ export default function App() {
   useEffect(() => {
     if (isOnline) {
       refreshSpot();
+    } else {
+      setLastUpdateWorked(false);
     }
   }, [isOnline, refreshSpot]);
 
@@ -176,6 +174,7 @@ export default function App() {
     increment,
     decrement,
     addJunkLot,
+    adjustJunkLot,
     removeJunkLot,
     clearLot,
     summary,
@@ -233,8 +232,9 @@ export default function App() {
       <SpotTickerBar
         rates={effectiveRates}
         overrides={overrides}
-        source={spotSource}
-        lastUpdated={lastUpdated}
+        fetched={fetchedMetals}
+        lastUpdateWorked={lastUpdateWorked}
+        lastUpdated={spot?.lastUpdated ?? null}
         isOnline={isOnline}
         isFetching={isFetchingSpot}
         onRefresh={refreshSpot}
@@ -408,20 +408,22 @@ export default function App() {
         onIncrementCoin={(coinId) => increment(coinId, 1)}
         onDecrementCoin={(coinId) => decrement(coinId, 1)}
         onRemoveCoin={(coinId) => setQuantity(coinId, 0)}
-        onAdjustJunkLot={addJunkLot}
+        onAdjustJunkLot={adjustJunkLot}
         onRemoveJunkLot={removeJunkLot}
         onClearLot={clearLot}
       />
 
-      <SpotEditModal
-        isOpen={spotModalOpen}
-        focusMetal={spotFocusMetal}
-        baseRates={baseRates}
-        overrides={overrides}
-        onClose={() => setSpotModalOpen(false)}
-        onSave={handleSaveOverrides}
-        onResetAll={handleResetOverrides}
-      />
+      {spotModalOpen && (
+        <SpotEditModal
+          focusMetal={spotFocusMetal}
+          baseRates={baseRates}
+          fetched={fetchedMetals}
+          overrides={overrides}
+          onClose={() => setSpotModalOpen(false)}
+          onSave={handleSaveOverrides}
+          onResetAll={handleResetOverrides}
+        />
+      )}
     </div>
   );
 }
