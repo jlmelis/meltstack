@@ -25,12 +25,15 @@ What matters most, in order:
 - When a new version is ready it says "App update ready", with a "Reload" button and a way to dismiss it. It never reloads by itself.
 - The page contacts only the price addresses in "prices" and Google Fonts. Without the fonts it still works.
 
+```
 always:
   web https://fonts.googleapis.com/css2 fails
   web https://api.gold-api.com/price/XAU gives {"price": 4000}
   web https://api.gold-api.com/price/XAG gives {"price": 30}
   web https://api.gold-api.com/price/HG gives {"price": 5}
+```
 
+```
 check: works with no signal
   open
   see "Live" in "Live and cached metal spot prices"
@@ -45,9 +48,12 @@ check: works with no signal
   press "Expand All"
   press "Increase quantity of 90% Silver Dime"
   see "Stack Melt $23.87"
+```
 
+```
 check: fits a phone
   press "Expand All"
   fits a phone
   press "$1 FV Calculator"
   fits a phone
+```

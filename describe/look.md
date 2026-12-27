@@ -12,13 +12,17 @@ Calm and compact, so prices can be read at a glance at a counter.
 - Amber marks gold, your own prices and what is in your stack. Prices that are not current are never green. Green marks live prices and coins worth more than their face value.
 - The first time, light or dark follows the device. The button at the top, "Switch to dark theme" or "Switch to light theme", changes it, and the choice is kept.
 
+```
 check: switching to dark is kept
   press "Switch to dark theme"
   see "Live" in "Live and cached metal spot prices"
   reload
   press "Switch to light theme"
   see saved meltstack_theme "light"
+```
 
+```
 picture: the coin list
   open
   see "$2.17" in "U.S. coin melt catalog"
+```

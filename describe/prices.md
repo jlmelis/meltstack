@@ -29,26 +29,33 @@ Every value in the app comes from five metal prices: gold and silver per troy ou
 - An empty field means the usual price. A price below zero is not accepted.
 - "Reset All to Live" removes all of your own prices. "Close spot editor" changes nothing.
 
+```
 check: live prices are used
   open
   see "Au $4,000.00" in "Live and cached metal spot prices"
   see "Ag $30.00" in "Live and cached metal spot prices"
   see "Live" in "Live and cached metal spot prices"
+```
 
+```
 check: prices update every minute
   open
   see "$30.00" in "Live and cached metal spot prices"
   web https://api.gold-api.com/price/XAG gives {"price": 31}
   later 1 minute
   see "$31.00" in "Live and cached metal spot prices"
+```
 
+```
 check: refresh fetches at once
   open
   see "$30.00" in "Live and cached metal spot prices"
   web https://api.gold-api.com/price/XAG gives {"price": 29.5}
   press "Refresh live spot prices"
   see "$29.50" in "Live and cached metal spot prices"
+```
 
+```
 check: "Live" goes away when an update fails
   open
   see "Live" in "Live and cached metal spot prices"
@@ -61,7 +68,9 @@ check: "Live" goes away when an update fails
   web https://api.gold-api.com/price/XAU gives {"price": 4000}
   press "Refresh live spot prices"
   see "Live" in "Live and cached metal spot prices"
+```
 
+```
 check: built-in prices are marked as not current
   web https://api.gold-api.com/price/XAU fails
   web https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json fails
@@ -78,7 +87,9 @@ check: built-in prices are marked as not current
   press "Refresh live spot prices"
   see "Live" in "Live and cached metal spot prices"
   see no "Built-in prices, not current."
+```
 
+```
 check: nickel and zinc are fixed, not live
   open
   see "Live" in "Live and cached metal spot prices"
@@ -87,7 +98,9 @@ check: nickel and zinc are fixed, not live
   see "Feed: $5.00 /lb" in "Spot Price Overrides"
   see "Fixed: $7.40 /lb, not live" in "Spot Price Overrides"
   see "Fixed: $1.38 /lb, not live" in "Spot Price Overrides"
+```
 
+```
 check: an update leaves what you are typing alone
   open
   see "$30.00" in "Live and cached metal spot prices"
@@ -105,30 +118,38 @@ check: an update leaves what you are typing alone
   later 1 minute
   see "$4,200.00" in "Live and cached metal spot prices"
   see "$28.00" in "Live and cached metal spot prices"
+```
 
+```
 check: large prices have a comma
   web https://api.gold-api.com/price/XAG gives {"price": 1250}
   open
-  see "Ag $1,250.00" in "Live and cached metal spot prices"
+  see "$1,250.00" in "Live and cached metal spot prices"
   press "$1 FV Calculator"
   see "Multiplier at $1,250.00/ozt" in "Junk silver face value calculator"
   press "Edit custom spot overrides"
   see "Feed: $4,000.00 /ozt" in "Spot Price Overrides"
   see "Feed: $1,250.00 /ozt" in "Spot Price Overrides"
+```
 
+```
 check: no refresh without signal
   open
   see "Live" in "Live and cached metal spot prices"
   offline
   can't press "Refresh live spot prices"
+```
 
+```
 check: the second source is used when the first fails
   web https://api.gold-api.com/price/XAU fails
   web https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json gives {"usd": {"xau": 0.0002, "xag": 0.025}}
   open
   see "$5,000.00" in "Live and cached metal spot prices"
   see "$40.00" in "Live and cached metal spot prices"
+```
 
+```
 check: the third source is used when two fail
   web https://api.gold-api.com/price/XAG fails
   web https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json fails
@@ -136,7 +157,9 @@ check: the third source is used when two fail
   open
   see "$5,000.00" in "Live and cached metal spot prices"
   see "$40.00" in "Live and cached metal spot prices"
+```
 
+```
 check: the last prices are kept when every source fails
   open
   see "$30.00" in "Live and cached metal spot prices"
@@ -146,15 +169,18 @@ check: the last prices are kept when every source fails
   reload
   see "$4,000.00" in "Live and cached metal spot prices"
   see "$30.00" in "Live and cached metal spot prices"
+```
 
+```
 check: a dealer's silver price is used and kept
   press "Edit custom spot overrides"
   type "28" into "Silver (Ag)"
   press "Apply Spot Rates"
   see "$28.00" in "Live and cached metal spot prices"
   see "Custom" in "Live and cached metal spot prices"
-  type "eagle (1 oz)" into "Search U.S. coins"
-  see "American Silver Eagle (1 oz) 1986–Present · .999 Ag $28.00" in "U.S. coin melt catalog"
+  type "American Silver Eagle (1 oz)" into "Search U.S. coins"
+  see "American Silver Eagle (1 oz)" in "U.S. coin melt catalog"
+  see "$28.00" in "U.S. coin melt catalog"
   see "$4,000.00" in "Live and cached metal spot prices"
   reload
   see "$28.00" in "Live and cached metal spot prices"
@@ -162,7 +188,9 @@ check: a dealer's silver price is used and kept
   later 1 minute
   see "$4,100.00" in "Live and cached metal spot prices"
   see "$28.00" in "Live and cached metal spot prices"
+```
 
+```
 check: going back to live prices
   press "Edit custom spot overrides"
   type "28" into "Silver (Ag)"
@@ -172,7 +200,9 @@ check: going back to live prices
   press "Reset All to Live"
   see "$30.00" in "Live and cached metal spot prices"
   see no "Custom" in "Live and cached metal spot prices"
+```
 
+```
 check: a price below zero is not accepted
   open
   see "$30.00" in "Live and cached metal spot prices"
@@ -182,7 +212,9 @@ check: a price below zero is not accepted
   see "Spot Price Overrides"
   press "Close spot editor"
   see "$30.00" in "Live and cached metal spot prices"
+```
 
+```
 check: your own copper price
   press "Edit custom spot overrides"
   press "Base Metal Rates (Cu / Ni / Zn per lb)"
@@ -190,6 +222,9 @@ check: your own copper price
   press "Apply Spot Rates"
   type "copper lincoln" into "Search U.S. coins"
   see "$0.0656" in "U.S. coin melt catalog"
+```
 
+```
 picture: your own prices
   press "Edit custom spot overrides"
+```

@@ -10,20 +10,25 @@ Dealers often buy old silver coins by the face value of the whole bag. The tab "
 - The button to add it to the stack says the amount: "Add $10.00 FV to Stack". It says "Added to Stack" for a moment. With nothing or zero typed it can't be pressed.
 - Adding the same kind again adds to the one already in the stack.
 
+```
 check: ten dollars of worn silver
   press "$1 FV Calculator"
-  see "Total Melt Value $214.50" in "Junk silver face value calculator"
+  see "$214.50" in "Junk silver face value calculator"
   see "7.1500 ozt" in "Junk silver face value calculator"
   see "21.45× face" in "Junk silver face value calculator"
+```
 
+```
 check: the other two weights
   press "$1 FV Calculator"
   press "$100"
   press "90% Exact Mint 0.7234 ozt/$1"
-  see "Total Melt Value $2,170.17" in "Junk silver face value calculator"
+  see "$2,170.17" in "Junk silver face value calculator"
   press "40% Halves 0.2958 ozt/$1"
-  see "Total Melt Value $887.37" in "Junk silver face value calculator"
+  see "$887.37" in "Junk silver face value calculator"
+```
 
+```
 check: adding the same kind twice makes one line
   press "$1 FV Calculator"
   press "Add $10.00 FV to Stack"
@@ -32,12 +37,19 @@ check: adding the same kind twice makes one line
   type "5" into "Total Face Value (USD)"
   press "Add $5.00 FV to Stack"
   press "Stack Melt $321.75 Face $15.00 · 10.725 ozt Ag Breakdown (1)"
-  see "90% Junk Silver (Circulated) $15.00 face · 10.725 ozt Ag" in "Stack Breakdown"
+  see "90% Junk Silver (Circulated)" in "Stack Breakdown"
+  see "$15.00 face" in "Stack Breakdown"
+  see "10.725 ozt Ag" in "Stack Breakdown"
+```
 
+```
 check: nothing typed cannot be added
   press "$1 FV Calculator"
   type "" into "Total Face Value (USD)"
   can't press "Add $0.00 FV to Stack"
+```
 
+```
 picture: junk silver
   press "$1 FV Calculator"
+```

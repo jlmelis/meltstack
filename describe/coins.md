@@ -51,33 +51,248 @@ Cents from 1943 are steel, not copper. The note on "95% Copper Lincoln Cent" say
 | Clad Washington Quarter | 1965–Present | 91.67% Cu / 8.33% Ni | $0.25 | 5.67 g | Base Metals | base-clad-quarter |
 | Clad Kennedy Half Dollar | 1971–Present | 91.67% Cu / 8.33% Ni | $0.50 | 11.34 g | Base Metals | base-clad-half |
 
-check: what every coin is worth
-  open
-  see "90% Silver Dime 1892–1964 · 90% Ag $2.17 21.7× face" in "U.S. coin melt catalog"
-  see "90% Silver Quarter 1892–1964 · 90% Ag $5.43 21.7× face" in "U.S. coin melt catalog"
-  see "90% Silver Half Dollar 1892–1964 · 90% Ag $10.85 21.7× face" in "U.S. coin melt catalog"
-  see "Morgan / Peace Silver Dollar 1878–1935 · 90% Ag $23.20 23.2× face" in "U.S. coin melt catalog"
-  see "40% Silver Kennedy Half 1965–1970 · 40% Ag $4.44 8.9× face" in "U.S. coin melt catalog"
-  see "35% Silver War Nickel 1942–1945 · 35% Ag $1.69 33.8× face" in "U.S. coin melt catalog"
-  see "40% Silver Eisenhower Dollar 1971–1976 · 40% Ag $9.49 9.5× face" in "U.S. coin melt catalog"
-  see "American Silver Eagle (1 oz) 1986–Present · .999 Ag $30.00 30.0× face" in "U.S. coin melt catalog"
-  see "ATB Silver Quarter (5 oz) 2010–2021 · .999 Ag $150.00 600.0× face" in "U.S. coin melt catalog"
-  see "American Gold Buffalo (1 oz) 2006–Present · .9999 Au $4,000.00 80.0× face" in "U.S. coin melt catalog"
-  see "American Gold Eagle (1 oz) 1986–Present · .9167 Au $4,000.00 80.0× face" in "U.S. coin melt catalog"
-  see "American Gold Eagle (1/2 oz) 1986–Present · .9167 Au $2,000.00 80.0× face" in "U.S. coin melt catalog"
-  see "American Gold Eagle (1/4 oz) 1986–Present · .9167 Au $1,000.00 100.0× face" in "U.S. coin melt catalog"
-  see "American Gold Eagle (1/10 oz) 1986–Present · .9167 Au $400.00 80.0× face" in "U.S. coin melt catalog"
-  see "Pre-1933 $20 Double Eagle 1850–1933 · 90% Au $3,870.00 193.5× face" in "U.S. coin melt catalog"
-  see "Pre-1933 $10 Gold Eagle 1838–1933 · 90% Au $1,935.00 193.5× face" in "U.S. coin melt catalog"
-  see "Pre-1933 $5 Half Eagle 1839–1929 · 90% Au $967.48 193.5× face" in "U.S. coin melt catalog"
-  see "Pre-1933 $2.50 Quarter Eagle 1840–1929 · 90% Au $483.76 193.5× face" in "U.S. coin melt catalog"
-  see "95% Copper Lincoln Cent 1909–1982 · 95% Cu / 5% Zn $0.0330 3.3× face" in "U.S. coin melt catalog"
-  see "97.5% Zinc Lincoln Cent 1982–Present · 97.5% Zn / 2.5% Cu $0.0081 0.8× face" in "U.S. coin melt catalog"
-  see "Jefferson Nickel (Cupronickel) 1938–Present · 75% Cu / 25% Ni $0.0617 1.2× face" in "U.S. coin melt catalog"
-  see "Clad Roosevelt Dime 1965–Present · 91.67% Cu / 8.33% Ni $0.0260 0.3× face" in "U.S. coin melt catalog"
-  see "Clad Washington Quarter 1965–Present · 91.67% Cu / 8.33% Ni $0.0650 0.3× face" in "U.S. coin melt catalog"
-  see "Clad Kennedy Half Dollar 1971–Present · 91.67% Cu / 8.33% Ni $0.1300 0.3× face" in "U.S. coin melt catalog"
+```
+check: 90% Silver Dime is worth $2.17
+  type "90% Silver Dime" into "Search U.S. coins"
+  see "90% Silver Dime" in "U.S. coin melt catalog"
+  see "1892–1964" in "U.S. coin melt catalog"
+  see "90% Ag" in "U.S. coin melt catalog"
+  see "$2.17" in "U.S. coin melt catalog"
+  see "21.7× face" in "U.S. coin melt catalog"
+```
 
+```
+check: 90% Silver Quarter is worth $5.43
+  type "90% Silver Quarter" into "Search U.S. coins"
+  see "90% Silver Quarter" in "U.S. coin melt catalog"
+  see "1892–1964" in "U.S. coin melt catalog"
+  see "90% Ag" in "U.S. coin melt catalog"
+  see "$5.43" in "U.S. coin melt catalog"
+  see "21.7× face" in "U.S. coin melt catalog"
+```
+
+```
+check: 90% Silver Half Dollar is worth $10.85
+  type "90% Silver Half Dollar" into "Search U.S. coins"
+  see "90% Silver Half Dollar" in "U.S. coin melt catalog"
+  see "1892–1964" in "U.S. coin melt catalog"
+  see "90% Ag" in "U.S. coin melt catalog"
+  see "$10.85" in "U.S. coin melt catalog"
+  see "21.7× face" in "U.S. coin melt catalog"
+```
+
+```
+check: Morgan / Peace Silver Dollar is worth $23.20
+  type "Morgan / Peace Silver Dollar" into "Search U.S. coins"
+  see "Morgan / Peace Silver Dollar" in "U.S. coin melt catalog"
+  see "1878–1935" in "U.S. coin melt catalog"
+  see "90% Ag" in "U.S. coin melt catalog"
+  see "$23.20" in "U.S. coin melt catalog"
+  see "23.2× face" in "U.S. coin melt catalog"
+```
+
+```
+check: 40% Silver Kennedy Half is worth $4.44
+  type "40% Silver Kennedy Half" into "Search U.S. coins"
+  see "40% Silver Kennedy Half" in "U.S. coin melt catalog"
+  see "1965–1970" in "U.S. coin melt catalog"
+  see "40% Ag" in "U.S. coin melt catalog"
+  see "$4.44" in "U.S. coin melt catalog"
+  see "8.9× face" in "U.S. coin melt catalog"
+```
+
+```
+check: 35% Silver War Nickel is worth $1.69
+  type "35% Silver War Nickel" into "Search U.S. coins"
+  see "35% Silver War Nickel" in "U.S. coin melt catalog"
+  see "1942–1945" in "U.S. coin melt catalog"
+  see "35% Ag" in "U.S. coin melt catalog"
+  see "$1.69" in "U.S. coin melt catalog"
+  see "33.8× face" in "U.S. coin melt catalog"
+```
+
+```
+check: 40% Silver Eisenhower Dollar is worth $9.49
+  type "40% Silver Eisenhower Dollar" into "Search U.S. coins"
+  see "40% Silver Eisenhower Dollar" in "U.S. coin melt catalog"
+  see "1971–1976" in "U.S. coin melt catalog"
+  see "40% Ag" in "U.S. coin melt catalog"
+  see "$9.49" in "U.S. coin melt catalog"
+  see "9.5× face" in "U.S. coin melt catalog"
+```
+
+```
+check: American Silver Eagle (1 oz) is worth $30.00
+  type "American Silver Eagle (1 oz)" into "Search U.S. coins"
+  see "American Silver Eagle (1 oz)" in "U.S. coin melt catalog"
+  see "1986–Present" in "U.S. coin melt catalog"
+  see ".999 Ag" in "U.S. coin melt catalog"
+  see "$30.00" in "U.S. coin melt catalog"
+  see "30.0× face" in "U.S. coin melt catalog"
+```
+
+```
+check: ATB Silver Quarter (5 oz) is worth $150.00
+  type "ATB Silver Quarter (5 oz)" into "Search U.S. coins"
+  see "ATB Silver Quarter (5 oz)" in "U.S. coin melt catalog"
+  see "2010–2021" in "U.S. coin melt catalog"
+  see ".999 Ag" in "U.S. coin melt catalog"
+  see "$150.00" in "U.S. coin melt catalog"
+  see "600.0× face" in "U.S. coin melt catalog"
+```
+
+```
+check: American Gold Buffalo (1 oz) is worth $4,000.00
+  type "American Gold Buffalo (1 oz)" into "Search U.S. coins"
+  see "American Gold Buffalo (1 oz)" in "U.S. coin melt catalog"
+  see "2006–Present" in "U.S. coin melt catalog"
+  see ".9999 Au" in "U.S. coin melt catalog"
+  see "$4,000.00" in "U.S. coin melt catalog"
+  see "80.0× face" in "U.S. coin melt catalog"
+```
+
+```
+check: American Gold Eagle (1 oz) is worth $4,000.00
+  type "American Gold Eagle (1 oz)" into "Search U.S. coins"
+  see "American Gold Eagle (1 oz)" in "U.S. coin melt catalog"
+  see "1986–Present" in "U.S. coin melt catalog"
+  see ".9167 Au" in "U.S. coin melt catalog"
+  see "$4,000.00" in "U.S. coin melt catalog"
+  see "80.0× face" in "U.S. coin melt catalog"
+```
+
+```
+check: American Gold Eagle (1/2 oz) is worth $2,000.00
+  type "American Gold Eagle (1/2 oz)" into "Search U.S. coins"
+  see "American Gold Eagle (1/2 oz)" in "U.S. coin melt catalog"
+  see "1986–Present" in "U.S. coin melt catalog"
+  see ".9167 Au" in "U.S. coin melt catalog"
+  see "$2,000.00" in "U.S. coin melt catalog"
+  see "80.0× face" in "U.S. coin melt catalog"
+```
+
+```
+check: American Gold Eagle (1/4 oz) is worth $1,000.00
+  type "American Gold Eagle (1/4 oz)" into "Search U.S. coins"
+  see "American Gold Eagle (1/4 oz)" in "U.S. coin melt catalog"
+  see "1986–Present" in "U.S. coin melt catalog"
+  see ".9167 Au" in "U.S. coin melt catalog"
+  see "$1,000.00" in "U.S. coin melt catalog"
+  see "100.0× face" in "U.S. coin melt catalog"
+```
+
+```
+check: American Gold Eagle (1/10 oz) is worth $400.00
+  type "American Gold Eagle (1/10 oz)" into "Search U.S. coins"
+  see "American Gold Eagle (1/10 oz)" in "U.S. coin melt catalog"
+  see "1986–Present" in "U.S. coin melt catalog"
+  see ".9167 Au" in "U.S. coin melt catalog"
+  see "$400.00" in "U.S. coin melt catalog"
+  see "80.0× face" in "U.S. coin melt catalog"
+```
+
+```
+check: Pre-1933 $20 Double Eagle is worth $3,870.00
+  type "Pre-1933 $20 Double Eagle" into "Search U.S. coins"
+  see "Pre-1933 $20 Double Eagle" in "U.S. coin melt catalog"
+  see "1850–1933" in "U.S. coin melt catalog"
+  see "90% Au" in "U.S. coin melt catalog"
+  see "$3,870.00" in "U.S. coin melt catalog"
+  see "193.5× face" in "U.S. coin melt catalog"
+```
+
+```
+check: Pre-1933 $10 Gold Eagle is worth $1,935.00
+  type "Pre-1933 $10 Gold Eagle" into "Search U.S. coins"
+  see "Pre-1933 $10 Gold Eagle" in "U.S. coin melt catalog"
+  see "1838–1933" in "U.S. coin melt catalog"
+  see "90% Au" in "U.S. coin melt catalog"
+  see "$1,935.00" in "U.S. coin melt catalog"
+  see "193.5× face" in "U.S. coin melt catalog"
+```
+
+```
+check: Pre-1933 $5 Half Eagle is worth $967.48
+  type "Pre-1933 $5 Half Eagle" into "Search U.S. coins"
+  see "Pre-1933 $5 Half Eagle" in "U.S. coin melt catalog"
+  see "1839–1929" in "U.S. coin melt catalog"
+  see "90% Au" in "U.S. coin melt catalog"
+  see "$967.48" in "U.S. coin melt catalog"
+  see "193.5× face" in "U.S. coin melt catalog"
+```
+
+```
+check: Pre-1933 $2.50 Quarter Eagle is worth $483.76
+  type "Pre-1933 $2.50 Quarter Eagle" into "Search U.S. coins"
+  see "Pre-1933 $2.50 Quarter Eagle" in "U.S. coin melt catalog"
+  see "1840–1929" in "U.S. coin melt catalog"
+  see "90% Au" in "U.S. coin melt catalog"
+  see "$483.76" in "U.S. coin melt catalog"
+  see "193.5× face" in "U.S. coin melt catalog"
+```
+
+```
+check: 95% Copper Lincoln Cent is worth $0.0330
+  type "95% Copper Lincoln Cent" into "Search U.S. coins"
+  see "95% Copper Lincoln Cent" in "U.S. coin melt catalog"
+  see "1909–1982" in "U.S. coin melt catalog"
+  see "95% Cu / 5% Zn" in "U.S. coin melt catalog"
+  see "$0.0330" in "U.S. coin melt catalog"
+  see "3.3× face" in "U.S. coin melt catalog"
+```
+
+```
+check: 97.5% Zinc Lincoln Cent is worth $0.0081
+  type "97.5% Zinc Lincoln Cent" into "Search U.S. coins"
+  see "97.5% Zinc Lincoln Cent" in "U.S. coin melt catalog"
+  see "1982–Present" in "U.S. coin melt catalog"
+  see "97.5% Zn / 2.5% Cu" in "U.S. coin melt catalog"
+  see "$0.0081" in "U.S. coin melt catalog"
+  see "0.8× face" in "U.S. coin melt catalog"
+```
+
+```
+check: Jefferson Nickel (Cupronickel) is worth $0.0617
+  type "Jefferson Nickel (Cupronickel)" into "Search U.S. coins"
+  see "Jefferson Nickel (Cupronickel)" in "U.S. coin melt catalog"
+  see "1938–Present" in "U.S. coin melt catalog"
+  see "75% Cu / 25% Ni" in "U.S. coin melt catalog"
+  see "$0.0617" in "U.S. coin melt catalog"
+  see "1.2× face" in "U.S. coin melt catalog"
+```
+
+```
+check: Clad Roosevelt Dime is worth $0.0260
+  type "Clad Roosevelt Dime" into "Search U.S. coins"
+  see "Clad Roosevelt Dime" in "U.S. coin melt catalog"
+  see "1965–Present" in "U.S. coin melt catalog"
+  see "91.67% Cu / 8.33% Ni" in "U.S. coin melt catalog"
+  see "$0.0260" in "U.S. coin melt catalog"
+  see "0.3× face" in "U.S. coin melt catalog"
+```
+
+```
+check: Clad Washington Quarter is worth $0.0650
+  type "Clad Washington Quarter" into "Search U.S. coins"
+  see "Clad Washington Quarter" in "U.S. coin melt catalog"
+  see "1965–Present" in "U.S. coin melt catalog"
+  see "91.67% Cu / 8.33% Ni" in "U.S. coin melt catalog"
+  see "$0.0650" in "U.S. coin melt catalog"
+  see "0.3× face" in "U.S. coin melt catalog"
+```
+
+```
+check: Clad Kennedy Half Dollar is worth $0.1300
+  press "Base Metals"
+  type "Clad Kennedy Half Dollar" into "Search U.S. coins"
+  see "Clad Kennedy Half Dollar" in "U.S. coin melt catalog"
+  see "1971–Present" in "U.S. coin melt catalog"
+  see "91.67% Cu / 8.33% Ni" in "U.S. coin melt catalog"
+  see "$0.1300" in "U.S. coin melt catalog"
+  see "0.3× face" in "U.S. coin melt catalog"
+```
+
+```
 check: counting coins
   type "dime" into "Search U.S. coins"
   press "Expand All"
@@ -90,41 +305,56 @@ check: counting coins
   type "" into "Quantity of 90% Silver Dime"
   see no "lot" in "U.S. coin melt catalog"
   see "Stack Melt $0.00"
+```
 
+```
 check: fewer than none is none
   press "Expand All"
   type "-3" into "Quantity of 90% Silver Dime"
   see "Stack Melt $0.00"
+```
 
+```
 check: searching
   type "saint-gaudens" into "Search U.S. coins"
   see "Pre-1933 $20 Double Eagle" in "U.S. coin melt catalog"
   see no "Pre-1933 $10 Gold Eagle" in "U.S. coin melt catalog"
   press "Clear search"
   see "Pre-1933 $10 Gold Eagle" in "U.S. coin melt catalog"
+```
 
+```
 check: one group at a time
   press "40% / 35% Silver"
   see "35% Silver War Nickel" in "U.S. coin melt catalog"
   see no "90% Silver Dime" in "U.S. coin melt catalog"
+```
 
+```
 check: nothing found
   type "euro" into "Search U.S. coins"
   see "No coins match your current filter"
   press "Reset Filters"
   see "90% Silver Dime" in "U.S. coin melt catalog"
+```
 
+```
 check: 1943 cents are steel
   type "1943" into "Search U.S. coins"
   see "95% Copper Lincoln Cent" in "U.S. coin melt catalog"
   press "Expand All"
   see "1943 cents are steel and do not count here." in "U.S. coin melt catalog"
+```
 
+```
 picture: long coin names
   press "Gold"
   see "American Gold Eagle (1/10 oz)" in "U.S. coin melt catalog"
+```
 
+```
 picture: an open coin
   type "dime" into "Search U.S. coins"
   press "Expand All"
   type "10" into "Quantity of 90% Silver Dime"
+```
